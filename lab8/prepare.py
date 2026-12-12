@@ -1,13 +1,14 @@
+import json
+import pickle
 from pathlib import Path
 from urllib.request import urlretrieve
 from zipfile import ZipFile
-import pickle
 
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 
-from search import get_descriptors, read_image
+from search import encode_image, get_descriptors, read_image
 
 
 # Шаг 1. Загрузка изображений
@@ -56,3 +57,28 @@ def train_model(data):
     with open("kmeans.pkl", "wb") as file:
         pickle.dump(model, file)
     return model
+
+
+# Шаг 5. Индексация базы изображений
+def build_database(paths, model):
+    rows = []
+    for i, path in enumerate(paths, start=1):
+        vector = encode_image(read_image(path), model)
+        if vector is not None:
+            rows.append([i, path.as_posix(), json.dumps(vector.tolist())])
+        if i % 200 == 0:
+            print(f"Обработано {i} из {len(paths)}")
+
+    database = pd.DataFrame(rows, columns=["id", "path", "vector"])
+    database.to_csv("database.csv", index=False)
+    return database
+
+
+if __name__ == "__main__":
+    train_paths = load_images("coco128.zip", "coco128", 128)
+    voc_paths = load_images("VOCtrainval_11-May-2012.zip", "voc2012", 1201)
+    base_paths = voc_paths[:1200]
+    descriptors = collect_descriptors(train_paths)
+    model = train_model(descriptors)
+    database = build_database(base_paths, model)
+    print("Изображений в базе:", len(database))
