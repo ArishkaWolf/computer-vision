@@ -34,14 +34,14 @@ with query:
 
     try:
         if uploaded_file is None:
-            image = read_image("data/voc2012/2008_000897.jpg")
+            image = read_image("data/voc2012/2007_006899.jpg")
             st.caption("Пример из Pascal VOC. Этот снимок не входит в базу поиска.")
         else:
             image = read_image(uploaded_file)
     except (OSError, Image.DecompressionBombError):
         st.error("Не удалось открыть изображение. Выберите другой файл.")
         st.stop()
-    st.image(image, width="stretch")
+    st.image(image, width=420)
 
 with results:
     st.subheader("Похожие изображения")
@@ -56,5 +56,6 @@ with results:
         if i % 3 == 0:
             columns = st.columns(3)
         with columns[i % 3]:
-            st.image(photo, width="stretch")
+            photo.thumbnail((360, 260))
+            st.image(photo)
             st.caption(f"{i + 1}. {Path(path).name} · {distance:.4f}")

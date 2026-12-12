@@ -77,7 +77,8 @@ def build_database(paths, model):
 if __name__ == "__main__":
     train_paths = load_images("coco128.zip", "coco128", 128)
     voc_paths = load_images("VOCtrainval_11-May-2012.zip", "voc2012", 1201)
-    base_paths = voc_paths[:1200]
+    query_path = Path("data/voc2012/2007_006899.jpg")
+    base_paths = [path for path in voc_paths if path != query_path]
     descriptors = collect_descriptors(train_paths)
     model = train_model(descriptors)
     database = build_database(base_paths, model)

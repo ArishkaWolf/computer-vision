@@ -18,6 +18,8 @@ def get_descriptors(image):
     gray = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2GRAY)
     sift = cv2.SIFT_create()
     _, descriptors = sift.detectAndCompute(gray, None)
+    if descriptors is None or len(descriptors) == 0:
+        return None
     return descriptors
 
 
