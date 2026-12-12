@@ -11,8 +11,8 @@ st.set_page_config(page_title="Поиск похожих изображений"
 st.title("Поиск похожих изображений")
 
 
-@st.cache_resource
-def get_index():
+@st.cache_resource(max_entries=1)
+def get_index(database_version):
     return load_index()
 
 
@@ -20,7 +20,8 @@ if not Path("kmeans.pkl").exists() or not Path("database.csv").exists():
     st.info("Сначала выполните шаги 1–5 в блокноте или запустите python prepare.py.")
     st.stop()
 
-model, database, neighbors = get_index()
+# После повторной индексации загрузим новую таблицу и соответствующую модель.
+model, database, neighbors = get_index(Path("database.csv").stat().st_mtime_ns)
 st.caption(f"Pascal VOC 2012 · {len(database)} изображений · {model.n_clusters} визуальных слов")
 
 query, results = st.columns([1, 2], gap="large")
