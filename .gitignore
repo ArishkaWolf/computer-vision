@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+lab8/data/
+lab8/kmeans.pkl
+lab8/database.csv
